@@ -1,0 +1,32 @@
+# --- Dữ liệu lớn & file output (> 100MB) ---
+data/
+*.csv
+*.parquet
+*.orc
+*.avro
+*.zip
+*.tar.gz
+
+# --- Python & môi trường ảo ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.conda/
+.ipynb_checkpoints/
+
+# --- Spark / Hadoop file tạm & log sinh ra khi chạy local ---
+metastore_db/
+derby.log
+spark-warehouse/
+*.crc
+
+# --- IDE & hệ thống ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
