@@ -1,32 +1,46 @@
-# --- Dữ liệu lớn & file output (> 100MB) ---
-data/
-*.csv
-*.parquet
-*.orc
-*.avro
-*.zip
-*.tar.gz
-
-# --- Python & môi trường ảo ---
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
+# Python
 .venv/
 venv/
-env/
-.conda/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .ipynb_checkpoints/
 
-# --- Spark / Hadoop file tạm & log sinh ra khi chạy local ---
-metastore_db/
-derby.log
-spark-warehouse/
-*.crc
+# Dataset and generated data
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/.gitkeep
+*.parquet
 
-# --- IDE & hệ thống ---
+# Demo and Spark
+/demo_out/
+/results/spark_events/
+spark-warehouse/
+metastore_db/
+.derby/
+derby.log
+*.crc
+*.log
+*.inprogress
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+kaggle.json
+.kaggle/
+hadoop/
+winutils.exe
+hadoop.dll
+
+# IDE
 .vscode/
 .idea/
+
+# Temporary files
 .DS_Store
 Thumbs.db
-.env
+Desktop.ini
+~$*.docx
+~$*.xlsx

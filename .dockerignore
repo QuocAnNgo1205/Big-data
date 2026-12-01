@@ -1,0 +1,7 @@
+data/
+results/
+report/
+demo_out/
+.venv/
+.git/
+__pycache__/

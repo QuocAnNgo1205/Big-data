@@ -1,0 +1,5 @@
+{
+  "mode": "REAL_INPUT_UNVERIFIED_ORIGIN",
+  "policy": "balanced",
+  "dedup": "identical parsed raw columns within month; not guaranteed duplicate business events"
+}

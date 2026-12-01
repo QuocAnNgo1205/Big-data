@@ -1,0 +1,6 @@
+{
+  "partitioned_candidate_files": 16,
+  "unpartitioned_candidate_files": 6,
+  "partitioned_candidate_bytes": 178995611,
+  "unpartitioned_candidate_bytes": 472615245
+}

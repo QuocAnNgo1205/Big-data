@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    mem_limit: ${APP_MEM:-6g}
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - ./report:/app/report
+      - ./demo_out:/app/demo_out

@@ -1,0 +1,28 @@
+== Parsed Logical Plan ==
+'Aggregate ['event_date, 'event_type], ['event_date, 'event_type, count(1) AS events#703L, sum(CASE WHEN ('event_type = purchase) THEN 'price ELSE 0 END) AS purchase_value#705]
++- Relation [event_time#642,event_type#643,product_id#644L,category_id#645L,category_code#646,brand#647,price#648,user_id#649L,user_session#650,source_file#651,missing_category_id#652,missing_brand#653,missing_category_code#654,missing_user_session#655,zero_price#656,event_date#657,event_hour#658,event_dow#659,year#660,month#661] csv
+
+== Analyzed Logical Plan ==
+event_date: date, event_type: string, events: bigint, purchase_value: decimal(28,2)
+Aggregate [event_date#657, event_type#643], [event_date#657, event_type#643, count(1) AS events#703L, sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE cast(0 as decimal(18,2)) END) AS purchase_value#705]
++- Relation [event_time#642,event_type#643,product_id#644L,category_id#645L,category_code#646,brand#647,price#648,user_id#649L,user_session#650,source_file#651,missing_category_id#652,missing_brand#653,missing_category_code#654,missing_user_session#655,zero_price#656,event_date#657,event_hour#658,event_dow#659,year#660,month#661] csv
+
+== Optimized Logical Plan ==
+Aggregate [event_date#657, event_type#643], [event_date#657, event_type#643, count(1) AS events#703L, sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE 0.00 END) AS purchase_value#705]
++- Project [event_type#643, price#648, event_date#657]
+   +- Relation [event_time#642,event_type#643,product_id#644L,category_id#645L,category_code#646,brand#647,price#648,user_id#649L,user_session#650,source_file#651,missing_category_id#652,missing_brand#653,missing_category_code#654,missing_user_session#655,zero_price#656,event_date#657,event_hour#658,event_dow#659,year#660,month#661] csv
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[event_date#657, event_type#643], functions=[count(1), sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE 0.00 END)], output=[event_date#657, event_type#643, events#703L, purchase_value#705])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(event_date#657, event_type#643, 16), ENSURE_REQUIREMENTS, [plan_id=333]
+            +- *(1) HashAggregate(keys=[event_date#657, event_type#643], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE 0.00 END)], output=[event_date#657, event_type#643, count#714L, sum#715, isEmpty#716])
+               +- FileScan csv [event_type#643,price#648,event_date#657] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date>
++- == Initial Plan ==
+   HashAggregate(keys=[event_date#657, event_type#643], functions=[count(1), sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE 0.00 END)], output=[event_date#657, event_type#643, events#703L, purchase_value#705])
+   +- Exchange hashpartitioning(event_date#657, event_type#643, 16), ENSURE_REQUIREMENTS, [plan_id=323]
+      +- HashAggregate(keys=[event_date#657, event_type#643], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#643 = purchase) THEN price#648 ELSE 0.00 END)], output=[event_date#657, event_type#643, count#714L, sum#715, isEmpty#716])
+         +- FileScan csv [event_type#643,price#648,event_date#657] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date>

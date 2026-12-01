@@ -1,0 +1,29 @@
+== Parsed Logical Plan ==
+'Aggregate ['event_date, 'event_type], ['event_date, 'event_type, count(1) AS events#3194L, sum(CASE WHEN ('event_type = purchase) THEN 'price ELSE 0 END) AS purchase_value#3196]
++- Relation [event_time#3133,event_type#3134,product_id#3135L,category_id#3136L,category_code#3137,brand#3138,price#3139,user_id#3140L,user_session#3141,source_file#3142,missing_category_id#3143,missing_brand#3144,missing_category_code#3145,missing_user_session#3146,zero_price#3147,event_date#3148,event_hour#3149,event_dow#3150,year#3151,month#3152] parquet
+
+== Analyzed Logical Plan ==
+event_date: date, event_type: string, events: bigint, purchase_value: decimal(28,2)
+Aggregate [event_date#3148, event_type#3134], [event_date#3148, event_type#3134, count(1) AS events#3194L, sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE cast(0 as decimal(18,2)) END) AS purchase_value#3196]
++- Relation [event_time#3133,event_type#3134,product_id#3135L,category_id#3136L,category_code#3137,brand#3138,price#3139,user_id#3140L,user_session#3141,source_file#3142,missing_category_id#3143,missing_brand#3144,missing_category_code#3145,missing_user_session#3146,zero_price#3147,event_date#3148,event_hour#3149,event_dow#3150,year#3151,month#3152] parquet
+
+== Optimized Logical Plan ==
+Aggregate [event_date#3148, event_type#3134], [event_date#3148, event_type#3134, count(1) AS events#3194L, sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE 0.00 END) AS purchase_value#3196]
++- Project [event_type#3134, price#3139, event_date#3148]
+   +- Relation [event_time#3133,event_type#3134,product_id#3135L,category_id#3136L,category_code#3137,brand#3138,price#3139,user_id#3140L,user_session#3141,source_file#3142,missing_category_id#3143,missing_brand#3144,missing_category_code#3145,missing_user_session#3146,zero_price#3147,event_date#3148,event_hour#3149,event_dow#3150,year#3151,month#3152] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[event_date#3148, event_type#3134], functions=[count(1), sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE 0.00 END)], output=[event_date#3148, event_type#3134, events#3194L, purchase_value#3196])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(event_date#3148, event_type#3134, 200), ENSURE_REQUIREMENTS, [plan_id=1560]
+            +- *(1) HashAggregate(keys=[event_date#3148, event_type#3134], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE 0.00 END)], output=[event_date#3148, event_type#3134, count#3205L, sum#3206, isEmpty#3207])
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [event_type#3134,price#3139,event_date#3148] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/flat], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date>
++- == Initial Plan ==
+   HashAggregate(keys=[event_date#3148, event_type#3134], functions=[count(1), sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE 0.00 END)], output=[event_date#3148, event_type#3134, events#3194L, purchase_value#3196])
+   +- Exchange hashpartitioning(event_date#3148, event_type#3134, 200), ENSURE_REQUIREMENTS, [plan_id=1546]
+      +- HashAggregate(keys=[event_date#3148, event_type#3134], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#3134 = purchase) THEN price#3139 ELSE 0.00 END)], output=[event_date#3148, event_type#3134, count#3205L, sum#3206, isEmpty#3207])
+         +- FileScan parquet [event_type#3134,price#3139,event_date#3148] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/flat], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date>

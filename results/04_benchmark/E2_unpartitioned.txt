@@ -1,0 +1,36 @@
+== Parsed Logical Plan ==
+'Aggregate ['event_date, 'event_type], ['event_date, 'event_type, count(1) AS events#1339L, sum(CASE WHEN ('event_type = purchase) THEN 'price ELSE 0 END) AS purchase_value#1341]
++- Filter ((year#1295 = 2019) AND (month#1296 = 11))
+   +- Relation [event_time#1277,event_type#1278,product_id#1279L,category_id#1280L,category_code#1281,brand#1282,price#1283,user_id#1284L,user_session#1285,source_file#1286,missing_category_id#1287,missing_brand#1288,missing_category_code#1289,missing_user_session#1290,zero_price#1291,event_date#1292,event_hour#1293,event_dow#1294,year#1295,month#1296] parquet
+
+== Analyzed Logical Plan ==
+event_date: date, event_type: string, events: bigint, purchase_value: decimal(28,2)
+Aggregate [event_date#1292, event_type#1278], [event_date#1292, event_type#1278, count(1) AS events#1339L, sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE cast(0 as decimal(18,2)) END) AS purchase_value#1341]
++- Filter ((year#1295 = 2019) AND (month#1296 = 11))
+   +- Relation [event_time#1277,event_type#1278,product_id#1279L,category_id#1280L,category_code#1281,brand#1282,price#1283,user_id#1284L,user_session#1285,source_file#1286,missing_category_id#1287,missing_brand#1288,missing_category_code#1289,missing_user_session#1290,zero_price#1291,event_date#1292,event_hour#1293,event_dow#1294,year#1295,month#1296] parquet
+
+== Optimized Logical Plan ==
+Aggregate [event_date#1292, event_type#1278], [event_date#1292, event_type#1278, count(1) AS events#1339L, sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE 0.00 END) AS purchase_value#1341]
++- Project [event_type#1278, price#1283, event_date#1292]
+   +- Filter ((isnotnull(year#1295) AND isnotnull(month#1296)) AND ((year#1295 = 2019) AND (month#1296 = 11)))
+      +- Relation [event_time#1277,event_type#1278,product_id#1279L,category_id#1280L,category_code#1281,brand#1282,price#1283,user_id#1284L,user_session#1285,source_file#1286,missing_category_id#1287,missing_brand#1288,missing_category_code#1289,missing_user_session#1290,zero_price#1291,event_date#1292,event_hour#1293,event_dow#1294,year#1295,month#1296] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[event_date#1292, event_type#1278], functions=[count(1), sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE 0.00 END)], output=[event_date#1292, event_type#1278, events#1339L, purchase_value#1341])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(event_date#1292, event_type#1278, 16), ENSURE_REQUIREMENTS, [plan_id=752]
+            +- *(1) HashAggregate(keys=[event_date#1292, event_type#1278], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE 0.00 END)], output=[event_date#1292, event_type#1278, count#1349L, sum#1350, isEmpty#1351])
+               +- *(1) Project [event_type#1278, price#1283, event_date#1292]
+                  +- *(1) Filter (((isnotnull(year#1295) AND isnotnull(month#1296)) AND (year#1295 = 2019)) AND (month#1296 = 11))
+                     +- *(1) ColumnarToRow
+                        +- FileScan parquet [event_type#1278,price#1283,event_date#1292,year#1295,month#1296] Batched: true, DataFilters: [isnotnull(year#1295), isnotnull(month#1296), (year#1295 = 2019), (month#1296 = 11)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/flat], PartitionFilters: [], PushedFilters: [IsNotNull(year), IsNotNull(month), EqualTo(year,2019), EqualTo(month,11)], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date,year:int,month:int>
++- == Initial Plan ==
+   HashAggregate(keys=[event_date#1292, event_type#1278], functions=[count(1), sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE 0.00 END)], output=[event_date#1292, event_type#1278, events#1339L, purchase_value#1341])
+   +- Exchange hashpartitioning(event_date#1292, event_type#1278, 16), ENSURE_REQUIREMENTS, [plan_id=730]
+      +- HashAggregate(keys=[event_date#1292, event_type#1278], functions=[partial_count(1), partial_sum(CASE WHEN (event_type#1278 = purchase) THEN price#1283 ELSE 0.00 END)], output=[event_date#1292, event_type#1278, count#1349L, sum#1350, isEmpty#1351])
+         +- Project [event_type#1278, price#1283, event_date#1292]
+            +- Filter (((isnotnull(year#1295) AND isnotnull(month#1296)) AND (year#1295 = 2019)) AND (month#1296 = 11))
+               +- FileScan parquet [event_type#1278,price#1283,event_date#1292,year#1295,month#1296] Batched: true, DataFilters: [isnotnull(year#1295), isnotnull(month#1296), (year#1295 = 2019), (month#1296 = 11)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/app/data/benchmark/flat], PartitionFilters: [], PushedFilters: [IsNotNull(year), IsNotNull(month), EqualTo(year,2019), EqualTo(month,11)], ReadSchema: struct<event_type:string,price:decimal(18,2),event_date:date,year:int,month:int>

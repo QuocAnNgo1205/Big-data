@@ -1,0 +1,13 @@
+﻿month,event_type,count
+10,cart,1232385
+10,purchase,245624
+10,remove_from_cart,762110
+10,view,1862164
+11,cart,1311807
+11,purchase,322417
+11,remove_from_cart,925481
+11,view,2076132
+12,cart,927124
+12,purchase,213176
+12,remove_from_cart,664655
+12,view,1728331
