@@ -2,7 +2,7 @@
 
 **Đề tài:** Xử lý và chuẩn hóa dữ liệu lớn hành vi mua sắm thương mại điện tử mỹ phẩm.
 
-Đồ án môn Dữ liệu lớn, xây dựng pipeline batch Storage → Processing bằng PySpark, Spark SQL và Parquet. Dự án nạp dữ liệu CSV, kiểm tra chất lượng, chuẩn hóa, làm sạch, tổng hợp KPI, đo hiệu năng và tự động xuất báo cáo Word.
+Đồ án môn Dữ liệu lớn, xây dựng pipeline batch Storage → Processing bằng PySpark, Spark SQL và Parquet. Dự án nạp dữ liệu CSV, kiểm tra chất lượng, chuẩn hóa, làm sạch, tổng hợp KPI, đo hiệu năng và tạo biểu đồ. Báo cáo Word được cập nhật thủ công từ kết quả thực nghiệm.
 
 ## 1. Công nghệ
 
@@ -14,7 +14,7 @@
 | Spark SQL | Tổng hợp KPI |
 | Apache Parquet | Lưu trữ dạng cột, phân vùng theo năm/tháng |
 | Pandas, PyArrow | So sánh hiệu năng và bộ nhớ |
-| Matplotlib, python-docx | Biểu đồ và báo cáo Word |
+| Matplotlib | Biểu đồ PNG |
 | Docker Desktop + WSL2 | Môi trường triển khai khuyến nghị trên Windows |
 
 ## 2. Hướng dẫn cài đặt (Windows 10/11)
@@ -90,7 +90,7 @@ Khi toàn bộ các bước hoàn thành, terminal in:
 Finished: /app/demo_out
 ```
 
-Kết quả demo nằm trong `demo_out/` trên máy host, bao gồm `data/`, `results/` và `report/`. Báo cáo demo: `demo_out/report/BaoCao_BigData_Cosmetics.docx`.
+Kết quả demo nằm trong `demo_out/data/` và `demo_out/results/` trên máy host.
 
 **Không dùng số liệu demo để kết luận về dataset Kaggle thật.**
 
@@ -126,7 +126,7 @@ Sau khi demo thành công và đã đặt đủ ba CSV:
 docker compose run --rm app python run_pipeline.py
 ```
 
-Lệnh trên tự chạy tuần tự tất cả các bước, đo benchmark, tạo hình và báo cáo Word. Không cần chạy lệnh tạo report lần nữa nếu pipeline đã kết thúc thành công.
+Lệnh trên chạy tuần tự các bước xử lý, đo benchmark và tạo biểu đồ PNG.
 
 Các chế độ khác (chọn một, không bắt buộc chạy cả ba):
 
@@ -134,7 +134,7 @@ Các chế độ khác (chọn một, không bắt buộc chạy cả ba):
 | --- | --- |
 | Chạy đầy đủ | `docker compose run --rm app python run_pipeline.py` |
 | Chạy nhanh, benchmark một lượt sau warmup | `docker compose run --rm app python run_pipeline.py --quick` |
-| Chỉ xử lý dữ liệu, KPI, hình và báo cáo; không đo benchmark | `docker compose run --rm app python run_pipeline.py --skip-benchmarks` |
+| Xử lý dữ liệu, KPI và biểu đồ, bỏ qua bước đo benchmark | `docker compose run --rm app python run_pipeline.py --skip-benchmarks` |
 
 Thành công khi terminal in `Finished: /app`. Chế độ `--quick` vẫn đọc dataset thật đầy đủ, không phải lấy mẫu dữ liệu. Để có kết quả thực nghiệm dùng trong báo cáo, ưu tiên chạy đầy đủ, không dùng `--quick`.
 
@@ -158,11 +158,11 @@ Docker Compose gắn các thư mục dữ liệu và kết quả từ máy host 
 | `results/04b_pandas_memory/memory.csv` | Kết quả đo RAM E6 |
 | `results/05_make_figures/` | Biểu đồ PNG |
 | `results/spark_events/` | Spark event logs |
-| `report/BaoCao_BigData_Cosmetics.docx` | Báo cáo Word dữ liệu thật |
+| `report/BaoCao_BigData.docx` | Báo cáo Word dữ liệu thật, cập nhật thủ công |
 
 Mở báo cáo Word để kiểm tra bảng số liệu, biểu đồ và trạng thái các thí nghiệm. Nếu một bước chưa chạy, không được tự điền số liệu.
 
-## 8. Chạy từng bước hoặc tạo lại báo cáo
+## 8. Chạy từng bước hoặc tạo lại biểu đồ
 
 Các lệnh dưới đây thao tác trên **dữ liệu thật**, không phải `demo_out/`. Chạy theo thứ tự và không chạy đồng thời nhiều pipeline trên cùng dữ liệu.
 
@@ -175,17 +175,15 @@ docker compose run --rm app python jobs/03_aggregate.py
 docker compose run --rm app python jobs/04_benchmark.py
 docker compose run --rm app python jobs/04b_pandas_memory.py
 docker compose run --rm app python jobs/05_make_figures.py
-docker compose run --rm app python scripts/build_report.py
 ```
 
-Nếu chỉ muốn tạo lại biểu đồ và báo cáo từ kết quả đã có:
+Nếu chỉ muốn tạo lại biểu đồ từ kết quả đã có:
 
 ```powershell
 docker compose run --rm app python jobs/05_make_figures.py
-docker compose run --rm app python scripts/build_report.py
 ```
 
-Đóng file Word trước khi tạo lại report để tránh lỗi file đang được sử dụng.
+Cập nhật bảng số liệu và biểu đồ trong file Word khi chọn một lần thực nghiệm mới để đưa vào báo cáo.
 
 ## 9. Cấu trúc project
 
@@ -194,7 +192,7 @@ BigData_Cosmetics/
 ├── data/                 # CSV và dữ liệu xử lý (không commit dataset)
 ├── jobs/                 # PySpark: ingest, profiling, cleaning, KPI, benchmark
 ├── sql/                  # 6 truy vấn Spark SQL
-├── scripts/              # Tải dataset tùy chọn, tạo báo cáo
+├── scripts/              # Tải dataset tùy chọn
 ├── tests/                # Sinh dữ liệu demo
 ├── results/              # CSV, JSON, biểu đồ và log
 ├── report/               # Báo cáo Word
@@ -219,8 +217,9 @@ flowchart TD
     D --> F[Rejected and Duplicate Groups]
     E --> G[Spark SQL KPI]
     E --> H[Performance Benchmark]
-    G --> I[Charts and Word Report]
+    G --> I[Charts]
     H --> I
+    I --> J[Word Report - manual update]
 ```
 
 - Chuẩn hóa thời gian UTC, kiểu dữ liệu ID, giá, chuỗi phân loại; phân vùng theo tháng của tên file.
@@ -251,7 +250,7 @@ E2 đo dung lượng/tệp ứng viên theo bố cục lưu trữ, không đồn
 | `HADOOP_HOME`, `winutils.exe`, `NativeIO$Windows.access0`, PowerShell chặn activate | Các lỗi thường gặp khi chạy Python trực tiếp trên Windows; dùng `docker compose run ...` thay vì chạy native. |
 | `JSONDecodeError` ở benchmark | Kiểm tra repo đã có bản vá `jobs/04_benchmark.py` và `jobs/04b_pandas_memory.py` xử lý log xen lẫn JSON; build lại image. |
 | Container thiếu RAM / exit code 137 | Kiểm tra RAM Docker/WSL2 và dung lượng host, giảm tải hoặc tăng giới hạn nếu máy đủ RAM. |
-| Báo cáo cũ hoặc lỗi ghi file Word | Đóng Word, kiểm tra pipeline hoàn tất và chạy lại bước tạo report nếu cần. |
+| Số liệu báo cáo khác kết quả hiện tại | Đối chiếu các CSV và biểu đồ trong `results/`, rồi cập nhật file Word theo cùng bộ kết quả. |
 
 Compose giới hạn RAM container mặc định 6 GB; Spark mặc định local[2], driver 3g và 16 shuffle partitions. Ví dụ nếu máy đủ RAM và Docker/WSL2 được cấp đủ bộ nhớ, tăng giới hạn container trong phiên PowerShell hiện tại:
 

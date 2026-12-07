@@ -27,6 +27,7 @@ try:
             summary.append(dict(month=m,input=int(n.total),duplicates=dup,rejected=reject,clean=good,**flags,seconds=round(time.perf_counter()-start,3),status='OK'))
             print(summary[-1],flush=True)
         finally: d.unpersist()
-    out_csv('02_clean','summary.csv',summary); out_csv('02_clean','policy_comparison.csv',sensitivity); out_csv('02_clean','reject_reasons.csv',reasons)
+    out_csv('02_clean','summary.csv',summary); out_csv('02_clean','policy_comparison.csv',sensitivity)
+    out_csv('02_clean','reject_reasons.csv',reasons,fieldnames=('month','reason','count'))
     out_json('02_clean','metadata.json',{'mode':dataset_mode(),'policy':'balanced','dedup':'identical parsed raw columns within month; not guaranteed duplicate business events'})
 finally: s.stop()

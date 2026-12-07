@@ -1,7 +1,7 @@
 ﻿table,rows,seconds
-kpi_brand,258,5.918
-kpi_category,514,4.784
-kpi_daily,92,7.098
-kpi_event_month,12,6.405
-kpi_hourly_dow,168,2.851
-kpi_session,3,53.645
+kpi_brand,258,6.858
+kpi_category,514,5.124
+kpi_daily,92,7.93
+kpi_event_month,12,8.154
+kpi_hourly_dow,168,3.077
+kpi_session,3,85.022

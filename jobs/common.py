@@ -29,11 +29,13 @@ def path_size(p):
     p=Path(p); return p.stat().st_size if p.is_file() else sum(x.stat().st_size for x in p.rglob('*') if x.is_file() and not x.name.startswith(('.', '_')))
 def out_json(job,name,obj):
     p=RESULTS/job; p.mkdir(parents=True,exist_ok=True); (p/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
-def out_csv(job,name,rows):
+def out_csv(job,name,rows,*,fieldnames=None):
     p=RESULTS/job; p.mkdir(parents=True,exist_ok=True)
-    if not rows: return
+    if fieldnames is None:
+        if not rows: return
+        fieldnames=list(rows[0])
     with (p/name).open('w',encoding='utf-8-sig',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=fieldnames); w.writeheader(); w.writerows(rows)
 def rows(df): return [r.asDict(recursive=True) for r in df.collect()]
 def save_table(df, name):
     df.write.mode('overwrite').parquet(str(DATA/'processed'/name)); out_csv('03_aggregate',name+'.csv',rows(df.orderBy(*df.columns[:1])))
